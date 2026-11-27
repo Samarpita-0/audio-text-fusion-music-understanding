@@ -1,101 +1,188 @@
-# CSE425 — GNN–BERT Fusion Model for Multi-Label Music Context Understanding on MusicCaps Dataset
+# Investigating Audio–Text Fusion for Multi-Label Music Context Understanding
 
-**Course:** CSE425
-**Report:** [`report/report.pdf`](report/report.pdf)
+Undergraduate Course Project | CSE425 | BRAC University
 
-## Deliverables
+## Overview
 
-| # | Item | Location |
-|---|------|----------|
-| 1 | Source code | [`src/`](src/) |
-| 2 | Preprocessed graphs (20 samples) | [`data/processed/graphs/`](data/processed/graphs/) |
-| 3 | Results (figures) | [`results/figures/`](results/figures/) |
-| 4 | Final report | [`report/report.pdf`](report/report.pdf) |
-| 5 | Task notebooks + demo | [`notebooks/`](notebooks/) |
+This project explores how text and audio can be used separately and together 
+to understand musical attributes. It compares BERT-based text representations, 
+spectrogram-based CNNs, and graph-based audio representations, and investigates 
+two fusion methods: concatenation and cross-attention.
 
-## What's Here
+The main goal is to understand how different representations and fusion 
+methods affect prediction performance and generalization.
 
-### Notebooks
-- **`notebooks/Task1.ipynb`** — Task 1: tag prediction pipeline + evaluation
-- **`notebooks/Task2.ipynb`** — Task 2: preprocessing + graph construction + CNN/GNN models
-- **`notebooks/Task3.ipynb`** — Task 3: fusion model, ablation, training curves
-- **`notebooks/demo.ipynb`** — single end-to-end inference example on one preprocessed graph
+## Research Questions
 
-The three task notebooks were developed in **Google Colab**. They install
-their own dependencies and reference `/content/...` paths — **open them in
-[Google Colab](https://colab.research.google.com/)** to re-run.
+- How well can textual descriptions capture different musical attributes?
+- How effective are graph-based audio representations compared to spectrograms?
+- Does combining text and audio improve prediction performance?
+- What factors may limit the effectiveness of multimodal fusion?
 
-### Source code (`src/`)
-| File | Purpose |
-|------|---------|
-| `src/task1.py` | Task 1 entry point (tag pipeline) |
-| `src/task2.py` | Task 2 entry point (graph construction, CNN/GNN) |
-| `src/task3.py` | Task 3 entry point (fusion model, ablation) |
-| `src/data_loader.py` | Data loading utilities |
-| `src/graph_builder.py` | Builds graph representation from audio features |
-| `src/fusion_model.py` | Fusion model architecture |
-| `src/tag_pipeline.py` | Tag-based pipeline |
-| `src/train.py` | Training loop |
-| `src/visualize.py` | Plot generation |
+## Datasets
 
-### Data & results
-- **`data/processed/graphs/`** — 20 preprocessed graph samples (`.pt`), everything the demo notebook needs.
-- **`results/figures/`** — F1 score, per-tag confusion matrices, CNN vs GNN comparison, ablation plots, learning-rate curves, train/val curves.
+| Dataset | Application |
+|---|---|
+| MusicCaps | Music attribute prediction using text and audio |
+| GTZAN | Music genre classification using CNN and GNN |
 
-### Run the demo notebook
-```bash
-pip install -r requirements.txt
-jupyter notebook notebooks/demo.ipynb
-```
+## Experimental Methodology
 
-Or open it directly: [`notebooks/demo.ipynb`](notebooks/demo.ipynb)
+### Experiment 1: Text-Based Attribute Prediction
 
-Loads one preprocessed graph and runs end-to-end inference. Works on CPU.
+- Processed music captions and their associated attribute labels.
+- Fine-tuned BERT for multi-label classification.
+- Evaluated overall and individual label prediction performance.
 
-### Re-run the full pipeline
-Open the three task notebooks in [Google Colab](https://colab.research.google.com/) and run them top-to-bottom. They download the raw MusicCaps audio and rebuild the graphs from scratch.
+### Experiment 2: Audio Representation Learning
 
-## Results Preview
+- Extracted mel-spectrogram and chroma-based audio features.
+- Constructed graphs to represent relationships between audio segments.
+- Compared CNN and GraphSAGE for music genre classification.
 
-All figures are in [`results/figures/`](results/figures/).
+### Experiment 3: Multimodal Fusion
 
-## Results
+Compared four model variants:
 
-### Task 1 — Tag prediction pipeline
-| Figure | File |
-|--------|------|
-| Example prediction | [`results/figures/Task1/task1_example_pred.png`](results/figures/Task1/task1_example_pred.png) |
-| F1 score | [`results/figures/Task1/task1_f1_score.png`](results/figures/Task1/task1_f1_score.png) |
-| Per-tag confusion matrix | [`results/figures/Task1/task1_per_tag_conf_mat.png`](results/figures/Task1/task1_per_tag_conf_mat.png) |
-| Top & bottom tags | [`results/figures/Task1/task1_top_bottom_tags.png`](results/figures/Task1/task1_top_bottom_tags.png) |
-| Train/val curve | [`results/figures/Task1/task1_train_val.png`](results/figures/Task1/task1_train_val.png) |
+- BERT-only (text)
+- GraphSAGE-only (audio)
+- Concatenation of text and audio features
+- Cross-attention-based fusion
 
-### Task 2 — Graph construction + CNN/GNN
-| Figure | File |
-|--------|------|
-| CNN model | [`results/figures/Task2/task2_cnn.png`](results/figures/Task2/task2_cnn.png) |
-| Data distribution | [`results/figures/Task2/task2_data_dist.png`](results/figures/Task2/task2_data_dist.png) |
-| GNN model | [`results/figures/Task2/task2_gnn.png`](results/figures/Task2/task2_gnn.png) |
-| Model evaluation | [`results/figures/Task2/task2_model_eval.png`](results/figures/Task2/task2_model_eval.png) |
+Evaluated the models using Macro-F1, Micro-F1 and macro-averaged 
+average precision (Macro AP).
 
-### Task 3 — Fusion model + ablation
-| Figure | File |
-|--------|------|
-| Ablation study | [`results/figures/Task3/task3_ablation.png`](results/figures/Task3/task3_ablation.png) |
-| LR vs epoch | [`results/figures/Task3/task3_lr_epoch.png`](results/figures/Task3/task3_lr_epoch.png) |
-| Train/val curve | [`results/figures/Task3/task3_train-val.png`](results/figures/Task3/task3_train-val.png) |
+## Results and Observations
 
-## Notes
-- **Raw audio (1.4 GB) is not included.** It lives in `data/raw/musiccaps/audio/` and is `.gitignore`d. Preprocessed graphs in `data/processed/graphs/` are everything the model and demo notebook need.
-- The task notebooks use Colab-specific paths (`/content/...`). To run locally, adjust `PROJECT_ROOT` at the top of each notebook, or use the clean code in `src/`.
-- All random seeds fixed for reproducibility (see notebooks for exact values).
+### Experiment 1: Text-Based Attribute Prediction
 
-## Environment
+- Mean per-label F1 score: 0.232
+- Median per-label F1 score: 0.000
 
-- Python 3.10
-- PyTorch 2.0, PyTorch Geometric
-- See [`requirements.txt`](requirements.txt) for pinned versions
+![Per-label F1 scores](results/figures/Task1/task1_f1_score.png)
 
-## License
+The model performed well on some musical attributes but struggled 
+to identify many others. This may be related to label imbalance, 
+ambiguity in descriptions, or limitations in the learned representations.
 
-<MIT / course policy>
+### Experiment 2: CNN vs GNN
+
+| Model | Accuracy | F1 Score |
+|---|---:|---:|
+| CNN | 0.607 | 0.582 |
+| GraphSAGE | 0.527 | 0.525 |
+
+![CNN vs GNN](results/figures/Task2/task2_model_eval.png)
+
+The CNN outperformed the GNN in both accuracy and F1 score. 
+The chosen graph representation may have lost important acoustic 
+information needed for genre classification.
+
+### Experiment 3: Multimodal Fusion and Ablation Study
+
+| Architecture | Macro-F1 | Micro-F1 | Macro AP |
+|---|---:|---:|---:|
+| BERT-only | 0.225 | 0.248 | 0.299 |
+| GNN-only | 0.082 | 0.100 | 0.050 |
+| Concatenation | 0.087 | 0.091 | 0.131 |
+| Cross-attention | 0.081 | 0.085 | 0.162 |
+
+![Fusion ablation study](results/figures/Task3/task3_ablation.png)
+
+BERT alone performed better than both multimodal models, showing 
+that combining additional information does not always improve 
+prediction performance.
+
+Cross-attention achieved higher average precision than concatenation 
+but lower F1 scores. Further experiments are needed to understand 
+why the fusion methods underperformed.
+
+### Model Generalization
+
+![Training and validation curves](results/figures/Task3/task3_train-val.png)
+
+The gap between training and validation losses suggests overfitting 
+in the BERT-based and multimodal models. The GNN-only model showed 
+relatively limited improvement during training.
+
+## Key Findings
+
+- Adding more modalities does not necessarily improve model performance.
+- More complex fusion methods do not always produce better results.
+- The choice of features and representations may affect the usefulness 
+  of information from each modality.
+- Prediction performance varies considerably across musical attributes.
+
+## Limitations
+
+- Limited audio availability restricted the size of the multimodal dataset.
+- Chroma features mainly capture harmonic information and may miss other 
+  acoustic characteristics.
+- Long audio segments limit the structural detail captured by the graphs.
+- The cross-attention mechanism may not effectively preserve information 
+  from both modalities.
+- Label imbalance and overfitting may affect generalization.
+- Results are not accompanied by performance estimates across multiple 
+  independent runs.
+
+## Future Research Directions
+
+- Explore different audio features and graph construction methods.
+- Investigate alternative methods for combining text and audio.
+- Examine how models behave when information from either modality is 
+  noisy, incomplete or unavailable.
+- Investigate why models struggle to predict certain attributes.
+- Explore how multimodal models handle conflicting information 
+  from different sources.
+
+## Repository Structure
+
+    ├── data/
+    │   └── processed/graphs/   # Sample audio graphs
+    ├── notebooks/             # Experimental notebooks and demo
+    ├── src/                   # Models and supporting code
+    ├── results/figures/        # Experimental results and figures
+    ├── report/report.pdf      # Original project report
+    ├── requirements.txt       # Dependencies
+    └── README.md
+
+## Experimental Notebooks
+
+| Notebook | Purpose |
+|---|---|
+| [Task 1](notebooks/Task1.ipynb) | Text-based attribute prediction |
+| [Task 2](notebooks/Task2.ipynb) | Audio representation learning |
+| [Task 3](notebooks/Task3.ipynb) | Multimodal fusion and ablation study |
+| [Demo](notebooks/demo.ipynb) | Model pipeline demonstration |
+
+## Reproducibility
+
+The experiments were conducted using Google Colab with data files 
+uploaded from a local device.
+
+### Dependencies
+
+- Python
+- PyTorch and PyTorch Geometric
+- Hugging Face Transformers
+- Librosa
+- Scikit-learn
+- NumPy and Pandas
+- Matplotlib and Seaborn
+
+Install the listed dependencies using:
+
+    pip install -r requirements.txt
+
+### Data Availability
+
+The complete raw audio dataset is not included in this repository.
+Twenty preprocessed audio graphs are provided for demonstration.
+
+To reproduce the full experiments, obtain the original datasets, 
+configure the data paths, and run the corresponding preprocessing 
+and training notebooks.
+
+## Academic Report
+
+[Original Project Report (PDF)](report/report.pdf)
