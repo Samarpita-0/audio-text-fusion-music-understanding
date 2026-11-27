@@ -116,9 +116,6 @@ relatively limited improvement during training.
 ## Limitations
 
 - Limited audio availability restricted the size of the multimodal dataset.
-- Chroma features mainly capture harmonic information and may miss other 
-  acoustic characteristics.
-- Long audio segments limit the structural detail captured by the graphs.
 - The cross-attention mechanism may not effectively preserve information 
   from both modalities.
 - Label imbalance and overfitting may affect generalization.
@@ -128,12 +125,9 @@ relatively limited improvement during training.
 ## Future Research Directions
 
 - Explore different audio features and graph construction methods.
-- Investigate alternative methods for combining text and audio.
 - Examine how models behave when information from either modality is 
   noisy, incomplete or unavailable.
 - Investigate why models struggle to predict certain attributes.
-- Explore how multimodal models handle conflicting information 
-  from different sources.
 
 ## Repository Structure
 
